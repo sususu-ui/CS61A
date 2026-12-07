@@ -60,9 +60,11 @@
           (else (helper (car sec) (cdr sec)))))
   (helper (car s) (cdr s)))
 (define (reverse lst)
-  (define a lst)
-  (if (or (null? slt) (null? (cdr lst)))
-      lst
-      
-)
+  (define (helper rest acc)
+      (if (null? rest)
+          acc
+          (helper (cdr rest) (cons (car rest) acc))
+      )
+  )
+  (helper lst nil)
 )
