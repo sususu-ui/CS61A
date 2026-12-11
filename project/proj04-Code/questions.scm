@@ -7,8 +7,15 @@
 ;; Returns a list of two-element lists
 (define (enumerate s)
   ; BEGIN PROBLEM 15
-  'replace-this-line
+  (define (for index s)
+    (if (= s '())
+      '()
+      (begin '(index (car s))
+              (for (+ index 1) (cdr s)))
+    )
   )
+  (for 0 s)  
+)
   ; END PROBLEM 15
 
 ;; Problem 16
@@ -75,4 +82,4 @@
   ; BEGIN Question 21
   'replace-this-line
   )
-  ; END Question 21
+

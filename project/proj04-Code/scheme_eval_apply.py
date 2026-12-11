@@ -65,11 +65,14 @@ def scheme_apply(procedure, args, env):
         # END PROBLEM 2
     elif isinstance(procedure, LambdaProcedure):
         # BEGIN PROBLEM 9
-        "*** YOUR CODE HERE ***"
+        frame = procedure.env.make_child_frame(procedure.formals, args)
+        return eval_all(procedure.body, frame)
         # END PROBLEM 9
     elif isinstance(procedure, MuProcedure):
         # BEGIN PROBLEM 11
-        "*** YOUR CODE HERE ***"
+        Mu_frame = env.make_child_frame(procedure.formals, args)
+        return eval_all(procedure.body, Mu_frame)
+    
         # END PROBLEM 11
     else:
         assert False, "Unexpected procedure: {}".format(procedure)
