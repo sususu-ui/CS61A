@@ -12,7 +12,7 @@ import scheme_forms
 ##############
 
 
-def scheme_eval(expr, env, _=None):  # Optional third argument is ignored
+def scheme_eval(expr, env, tail = False):  # Optional third argument is ignored
     """Evaluate Scheme expression EXPR in Frame ENV.
 
     >>> expr = read_line('(+ 2 2)')
@@ -32,16 +32,16 @@ def scheme_eval(expr, env, _=None):  # Optional third argument is ignored
         raise SchemeError("malformed list: {0}".format(repl_str(expr)))
     first, rest = expr.first, expr.rest
     if scheme_symbolp(first) and first in scheme_forms.SPECIAL_FORMS:
-        return scheme_forms.SPECIAL_FORMS[first](rest, env)
+        return scheme_forms.SPECIAL_FORMS[first](rest, env, tail)
     else:
         # BEGIN PROBLEM 3
         procedure = scheme_eval(first, env)
         args = rest.map(lambda operand:scheme_eval(operand, env))
-        return scheme_apply(procedure, args, env)
+        return scheme_apply(procedure, args, env, tail)
         # END PROBLEM 3
 
 
-def scheme_apply(procedure, args, env):
+def scheme_apply(procedure, args, env, tail = False):
     """Apply Scheme PROCEDURE to argument values ARGS (a Scheme list) in
     Frame ENV, the current environment."""
     validate_procedure(procedure)
@@ -66,19 +66,19 @@ def scheme_apply(procedure, args, env):
     elif isinstance(procedure, LambdaProcedure):
         # BEGIN PROBLEM 9
         frame = procedure.env.make_child_frame(procedure.formals, args)
-        return eval_all(procedure.body, frame)
+        return eval_all(procedure.body, frame, True)
         # END PROBLEM 9
     elif isinstance(procedure, MuProcedure):
         # BEGIN PROBLEM 11
         Mu_frame = env.make_child_frame(procedure.formals, args)
-        return eval_all(procedure.body, Mu_frame)
+        return eval_all(procedure.body, Mu_frame, True)
     
         # END PROBLEM 11
     else:
         assert False, "Unexpected procedure: {}".format(procedure)
 
 
-def eval_all(expressions, env):
+def eval_all(expressions, env, tail = False):
     """Evaluate each expression in the Scheme list EXPRESSIONS in
     Frame ENV (the current environment) and return the value of the last.
 
@@ -97,14 +97,20 @@ def eval_all(expressions, env):
     if expressions is nil:
         return None
     
-    final = None
+    """final = None
 
     while expressions is not nil:
         final = scheme_eval(
             expressions.first, env
         )
         expressions = expressions.rest
-    return final
+    return final"""
+    while expressions.rest is not nil:
+        scheme_eval(
+            expressions.first, env
+        )
+        expressions = expressions.rest
+    return scheme_eval(expressions.first, env, tail)
 
     # END PROBLEM 6
 
@@ -134,7 +140,12 @@ def optimize_tail_calls(original_scheme_eval):
             return Unevaluated(expr, env)
 
         # BEGIN PROBLEM EC
-        "*** YOUR CODE HERE ***"
+        result = original_scheme_eval(expr, env)
+
+        while isinstance(result, Unevaluated):
+            result = original_scheme_eval(result.expr, result.env, True)
+
+        return result
         # END PROBLEM EC
 
     return optimized_eval
@@ -143,4 +154,4 @@ def optimize_tail_calls(original_scheme_eval):
 ################################################################
 # Uncomment the following line to apply tail call optimization #
 ################################################################
-# scheme_eval = optimize_tail_calls(scheme_eval)
+scheme_eval = optimize_tail_calls(scheme_eval)
