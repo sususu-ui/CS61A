@@ -1,0 +1,25 @@
+{
+  "name": "Macros",
+  "endpoint": "hw09",
+  "src": [
+    "hw09.scm"
+  ],
+  "tests": {
+    "tests/*.py": "ok_test"
+  },
+  "default_tests": [
+    "wwsd",
+    "find",
+    "find-nest",
+    "my-or",
+    "k-curry",
+    "let"
+  ],
+  "protocols": [
+    "file_contents",
+    "grading",
+    "unlock",
+    "analytics",
+    "backup"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+    "name": "Interpreter",
+    "endpoint": "lab09",
+    "src": [
+        "expr.py"
+    ],
+    "tests": {
+        "tests/*.py": "ok_test"
+    },
+    "default_tests": [
+        "prologue_reader",
+        "prologue_expr",
+        "name_eval",
+        "callexpr_eval",
+        "lambda_apply"
+    ],
+    "protocols": [
+        "restore",
+        "file_contents",
+        "unlock",
+        "grading",
+        "analytics",
+        "backup"
+    ]
+}
