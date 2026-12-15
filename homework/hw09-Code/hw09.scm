@@ -5,22 +5,118 @@
 ;;; Required Problems
 
 (define (find n lst)
-  'YOUR-CODE-HERE
+  (define (helper index lst)
+      (if (= n (car lst))
+          index
+          (helper (+ 1 index) (cdr lst))
+      )
+  )
+  (helper 0 lst)
 )
 
 
 (define (find-nest n sym)
-  'YOUR-CODE-HERE
+  (define (helper lst procedure)
+      (cond
+          ((null? lst) #f)
+          ((number? lst)
+          (if (= lst n)
+              procedure
+              #f))
+          (else
+              (let ((left (helper (car lst) (list 'car procedure))))
+                    (if left
+                        left
+                        (helper (cdr lst) (list 'cdr procedure))
+                    )
+              )
+          )
+      )
+  )
+  (helper (eval sym) sym)
 )
 
 
 (define-macro (my/or operands)
-  'YOUR-CODE-HERE
+  (cond
+      ((null? operands) #f)
+      ((null? (cdr operands)) (car operands))
+      (else
+          `(let
+              ((t ,(car operands)))
+              (if t
+                  t
+                  (my/or ,(cdr operands))
+              
+              )
+            )
+      )
+  )
+)
+
+
+(define (my-reverse lst)
+  (define (helper lst res)
+    (if (null? lst)
+        res
+        (helper (cdr lst) (cons (car lst) res))
+    )
+  )
+  (helper lst nil)
+)
+
+
+(define (reduce index)
+    (if (null? index)
+        nil
+        (cons (- (car index) 1) (reduce (cdr index)))
+    )
+)
+
+; the function below give us something like (f a 2 c 4)
+(define (the/final/expression params vals indices res)
+    (cond
+        ((null? params) (my-reverse res))
+
+        ((and (not (null? indices)) (= 0 (car indices)))
+            (the/final/expression (cdr params) (cdr vals) (reduce (cdr indices)) (cons (car vals) res))
+        )
+
+        (else
+            (the/final/expression (cdr params) vals (if (null? indices)
+                                                        nil
+                                                        (reduce indices)
+                                                    )
+                                                    (cons (car params) res)
+            )
+        )
+    )
+)
+
+; the function below tell us something like (a c)
+(define (rest/xingcan params indices res)
+    (cond
+        ((null? params) (my-reverse res))
+
+        ((null? indices) (append (my-reverse res) params))
+
+        ((= 0 (car indices))
+            (rest/xingcan (cdr params) (reduce (cdr indices)) res)
+        )
+
+        (else
+            (rest/xingcan (cdr params) (reduce indices) (cons (car params) res))
+        )
+    )
 )
 
 
 (define-macro (k-curry fn params vals indices)
-  'YOUR-CODE-HERE
+  `(lambda ,(rest/xingcan params indices '())
+     ,(cons fn
+            (the/final/expression params vals indices '())
+      )
+    )
 )
 
 
