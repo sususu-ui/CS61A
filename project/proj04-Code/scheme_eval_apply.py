@@ -35,9 +35,21 @@ def scheme_eval(expr, env, tail = False):  # Optional third argument is ignored
         return scheme_forms.SPECIAL_FORMS[first](rest, env, tail)
     else:
         # BEGIN PROBLEM 3
+        """
         procedure = scheme_eval(first, env)
         args = rest.map(lambda operand:scheme_eval(operand, env))
         return scheme_apply(procedure, args, env, tail)
+        """
+
+        # 宏！！！！！！！！！！！！！！！！！！！
+        procedure = scheme_eval(first, env)
+
+        if isinstance(procedure, scheme_forms.MacroProcedure):
+            return scheme_eval(procedure.apply_macro(rest, env), env, tail)
+
+        args = rest.map(lambda operand: scheme_eval(operand, env))
+        return scheme_apply(procedure, args, env, tail)
+    
         # END PROBLEM 3
 
 

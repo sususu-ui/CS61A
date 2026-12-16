@@ -240,7 +240,8 @@ def make_let_frame(bindings, env):
     return env.make_child_frame(names, values)
 
 
-def do_define_macro(expressions, env):
+
+def do_define_macro(expressions, env, tail=False):
     """Evaluate a define-macro form.
 
     >>> env = create_global_frame()
@@ -250,7 +251,34 @@ def do_define_macro(expressions, env):
     1
     """
     # BEGIN PROBLEM OPTIONAL_2
-    "*** YOUR CODE HERE ***"
+
+    """Evaluate a define-macro form."""
+    validate_form(expressions, 2)
+
+    # Get the macro signature
+    signature = expressions.first
+
+    if not isinstance(signature, Pair):
+        raise SchemeError('invalid macro definition')
+
+    # Extract the macro name and formal parameters
+    name = signature.first
+    formals = signature.rest
+
+    if not scheme_symbolp(name):
+        raise SchemeError("non-symbol: {0}".format(name))
+
+    
+    validate_formals(formals)
+
+    # Create a MacroProcedure
+    procedure = MacroProcedure(formals, expressions.rest, env)
+
+    # Bind the macro name to the procedure
+    env.define(name, procedure)
+
+    return name
+
     # END PROBLEM OPTIONAL_2
 
 

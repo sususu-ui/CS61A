@@ -64,16 +64,60 @@
 (define quoted? (check-special 'quote))
 (define let?    (check-special 'let))
 
+
+;  another version
+
+(define (let-to-lambda expr)
+  (cond
+    ;; 1. Return atomic expressions directly
+    ((atom? expr)
+     expr)
+
+    ;; 2. Preserve quoted expressions
+    ((quoted? expr)
+     expr)
+
+    ;; 3. Recursively transform lambda bodies
+    ((lambda? expr)
+     (cons 'lambda
+           (cons (cadr expr)
+                 (map let-to-lambda (cddr expr)))))
+
+    ;; 4. Recursively transform define expressions
+    ((define? expr)
+     (cons (car expr)
+           (cons (cadr expr)
+                 (map let-to-lambda (cddr expr)))))
+
+    ;; 5. Transform let expressions into lambda applications
+    ((let? expr)
+     (let ((bindings (cadr expr))
+           (body (cddr expr)))
+       (let-to-lambda
+        (cons
+         (cons 'lambda
+               (cons (map car bindings) body))
+         (map cadr bindings))))
+
+    ;; 6. Recursively transform other expressions
+    (else
+     (map let-to-lambda expr)))))
+
+  ; another version end
+
 ;; Converts all let special forms in EXPR into equivalent forms using lambda
 (define (let-to-lambda expr)
   (cond ((atom? expr)
+          ;; 1. Return atomic expressions directly
          ; BEGIN PROBLEM 17
-         'replace-this-line
+            expr
          ; END PROBLEM 17
          )
+
+         ;; 2. Preserve quoted expressions
         ((quoted? expr)
          ; BEGIN PROBLEM 17
-         'replace-this-line
+            expr
          ; END PROBLEM 17
          )
         ((or (lambda? expr)
@@ -81,20 +125,37 @@
          (let ((form   (car expr))
                (params (cadr expr))
                (body   (cddr expr)))
+
+          ;; Preserve the original form and parameters.
+          ;; Recursively transform each expression in the body.
            ; BEGIN PROBLEM 17
-           'replace-this-line
+           (cons form
+                 (cons params
+                       (map let-to-lambda body)))
            ; END PROBLEM 17
            ))
         ((let? expr)
          (let ((values (cadr expr))
                (body   (cddr expr)))
+
+            ;; Extract variable names from the bindings.
+           ;; Convert the let expression into a lambda application.
+           ;; Recursively transform the resulting expression.
+           
+
            ; BEGIN PROBLEM 17
-           'replace-this-line
+           (let-to-lambda
+            (cons
+             (cons 'lambda
+                   (cons (map car values) body))
+             (map cadr values)))
            ; END PROBLEM 17
            ))
         (else
-         ; BEGIN PROBLEM 17
-         'replace-this-line
+            ; Recursively transform every element of a general expression.
+         
+          ; BEGIN PROBLEM 17
+          (map let-to-lambda expr)
          ; END PROBLEM 17
          )))
 

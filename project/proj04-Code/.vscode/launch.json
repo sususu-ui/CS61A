@@ -9,8 +9,8 @@
             "console": "integratedTerminal",
             "justMyCode": true,
             "args": [
-                "--timeout",
-                "114514"
+                "-i",
+                "questions.scm"
             ]
         }
     ]

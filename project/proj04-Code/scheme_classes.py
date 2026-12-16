@@ -169,3 +169,10 @@ class MuProcedure(Procedure):
 class MacroProcedure(LambdaProcedure):
     """A macro: a special form that operates on its unevaluated operands to
     create an expression that is evaluated in place of a call."""
+
+    def apply_macro(self, operands, env):
+        """Apply the macro to unevaluated operands."""
+        frame = self.env.make_child_frame(self.formals, operands)
+
+        from scheme_eval_apply import eval_all
+        return eval_all(self.body, frame)
