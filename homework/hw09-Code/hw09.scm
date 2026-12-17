@@ -121,7 +121,15 @@
 
 
 (define-macro (let* bindings expr)
-  'YOUR-CODE-HERE
+    (if (null? bindings) 
+        (list 'let nil expr)
+        (list 'let
+            (list (car bindings))
+                (list 'let*
+                    (cdr bindings)
+                    expr)
+        )
+    )
 )
 
 ;;; Just For Fun Problems
